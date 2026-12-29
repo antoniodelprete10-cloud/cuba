@@ -33,7 +33,11 @@ const STEP=[
 const N=STEP.length,A0=3,A1=6,BA=7,FO=9;           // A0-A1: le tappe dell'aereo
 const corsa=$('#corsa'),host=$('#palco'),cv=$('#c'),lab=$('#nomi'),box=$('#testo'),top_=$('#cifra'),leg=$('#legenda'),punti=$('#punti'),luoghi=$('#luoghi');
 punti.innerHTML=STEP.map((s,i)=>`<button type="button" data-i="${i}" aria-label="Vai a: ${s.t||s.q}"><span>${s.q}</span></button>`).join('');
-leg.innerHTML='<span class="lm"><i class="l"></i>12 miglia dalla costa, circa: il limite delle acque territoriali</span><span class="ld"><i class="dan"></i>Edifici visibilmente danneggiati o distrutti</span><span class="ld"><i class="arm"></i>Dove, secondo le immagini pubblicate da Trump, ci sarebbero armi</span>';
+// simboli disegnati una volta sola, per la mappa e per la legenda
+function icona(dan){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);x.lineJoin=x.lineCap='round';x.beginPath();
+ if(dan){x.arc(0,0,50,0,7);x.fillStyle='#d8232a';x.fill();x.lineWidth=7;x.strokeStyle='#fff';x.stroke();x.beginPath();x.moveTo(-19,-19);x.lineTo(19,19);x.moveTo(19,-19);x.lineTo(-19,19);x.lineWidth=13;x.stroke()}
+ else{x.moveTo(0,-54);x.lineTo(54,0);x.lineTo(0,54);x.lineTo(-54,0);x.closePath();x.fillStyle='#5fd0ff';x.fill();x.lineWidth=9;x.strokeStyle='#04121c';x.stroke();x.beginPath();x.arc(0,0,13,0,7);x.fillStyle='#04121c';x.fill()}return c}
+leg.innerHTML=`<span class="lm"><i class="l"></i>12 miglia dalla costa, circa: il limite delle acque territoriali</span><span class="ld"><img src="${icona(true).toDataURL()}" alt="">Edificio danneggiato o distrutto</span><span class="ld"><img src="${icona(false).toDataURL()}" alt="">Arma segnalata nelle foto di Trump</span>`;
 let ver=0,fot=0,att=-1,cms=document.documentElement.classList.contains('cms');
 function scrivi(i){const s=STEP[i];let h='';
  if(s.m)h+=`<div class="mega${s.m[0].length>4?' lungo':''}"><b>${s.m[0]}</b><em>${s.m[1]}</em></div><strong>${s.m[2]}</strong>`;
@@ -108,8 +112,8 @@ function costruisciCitta(b,ts,tr){citta=new T.Group();scene.add(citta);const G=b
  const p3=(p,h=0)=>new T.Vector3(p[0]/1000,(p[2]+h)/1000,-p[1]/1000);
  const pe=b.peri.map(p=>p3(p));perim=linea([...pe,pe[0]],0xffffff,2.6,1);perim.renderOrder=6;perim.material.depthTest=false;
  b.cap.forEach(c=>{const h=.0085,q=c.map(p=>p3(p)),g=new T.ExtrudeGeometry(new T.Shape(q.map(p=>new T.Vector2(p.x,-p.z))),{depth:h+.002,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshLambertMaterial({color:0x757069,side:T.DoubleSide}));m.position.y=q[0].y-.002;m.renderOrder=4;m.frustumCulled=false;citta.add(m)});
- // simboli dell'infografica Withub / New York Times: stella arancione = edificio danneggiato, cerchio azzurro = foto di Trump
- const segno=stella=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);x.beginPath();if(stella)for(let i=0;i<36;i++){const r=i%2?42:58,a=i*Math.PI/18;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}else x.arc(0,0,46,0,7);x.closePath();x.fillStyle=stella?'#ff5a00':'#1f9fe0';x.fill();x.lineWidth=7;x.strokeStyle='#fff';x.lineJoin='round';x.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.SpriteMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false,toneMapped:false})};
+ // simboli: disco rosso con la croce = edificio danneggiato, rombo ciano = arma segnalata da Trump
+ const segno=k=>{const t=new T.CanvasTexture(icona(k));t.colorSpace=T.SRGBColorSpace;return new T.SpriteMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false,toneMapped:false})};
  [[b.armi,segno(false),10],[b.colp,segno(true),11]].forEach(([v,m,o])=>v.forEach(p=>{const q=new T.Sprite(m);q.position.copy(p3(p));q.renderOrder=o;q.visible=false;scene.add(q);COLP.push(q)}));
  ['500','1000'].forEach(k=>b.archi[k].forEach(a=>{const l=linea(a.filter((_,i)=>i%2===0||i===a.length-1).map(p=>p3(p,.4)),0xffffff,2.6,.95,[1.5,1.1]);l.renderOrder=6;ARCHI.push(l)}))}
 

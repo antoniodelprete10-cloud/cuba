@@ -148,7 +148,13 @@ MI=np.load('a_inf.npy');nyt=lambda q:cv2.transform(cv2.transform(np.float32([q])
 colp=[E_(x,y,hz(x,y)*M+9) for x,y in nyt([(483,228),(394,254),(386,279),(402,341),(425.5,336),(443.5,336),(334,405),(352,402)])]
 armi=[E_(x,y,hz(x,y)*M+9) for x,y in nyt([(410,254),(429.5,318),(434,350)])]
 PER_=[(38,517),(48,626),(53,625),(54,620),(62,618),(59,549),(163,526),(172,597),(180,596),(174,523),(210,515),(218,510),(224,523),(240,520),(247,590),(253,588),(253,581),(260,581),(251,515),(257,506),(290,502),(320,489),(349,479),(352,466),(358,462),(384,462),(386,511),(395,515),(376,574),(383,576),(401,514),(412,515),(425,523),(427,534),(414,578),(421,580),(438,534),(450,532),(464,536),(467,544),(481,545),(484,587),(492,587),(490,543),(500,542),(508,524),(516,518),(524,520),(530,525),(533,536),(531,562),(527,564),(527,585),(544,584),(544,377),(593,377),(594,537),(602,537),(603,504),(619,505),(620,515),(626,536),(631,536),(628,379),(693,380),(697,532),(786,534),(770,267),(516,262),(516,182),(495,171),(470,171),(440,175),(415,184),(395,197),(378,217),(362,245),(350,285),(342,325),(326,360),(306,395),(285,420),(250,445),(180,467)]
-peri=[E_(x,y,hz(x,y)*M+2.5) for x,y in nyt(PER_)]
+# verso terra vale il tracciato dell'infografica, verso il mare la costa della mappa: cosi' il perimetro segue moli e banchine
+TERRA=[(786,534),(770,267),(516,262),(516,182),(495,171),(470,171),(440,175),(415,184),(395,197),(378,217),(362,245),(350,285),(342,325),(326,360),(306,395),(285,420),(250,445),(180,467),(38,517)]
+zona_=np.zeros((H,W),np.uint8);cv2.fillPoly(zona_,[np.round(nyt([(792,640)]+TERRA+[(26,522),(26,640)])*8).astype(np.int32)],1,shift=3);zona_&=land.astype(np.uint8)
+nc,lb,stt,_=cv2.connectedComponentsWithStats(zona_);zona_=(lb==1+stt[1:,4].argmax()).astype(np.uint8)
+zona_=cv2.morphologyEx(zona_,cv2.MORPH_OPEN,np.ones((5,5),np.uint8));cz,_=cv2.findContours(zona_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);cz=max(cz,key=cv2.contourArea);cz=cv2.approxPolyDP(cz,1.8,True)[:,0].astype(float)
+print('perimetro',len(cz),'punti, M',M);peri=[E_(x,y,hz(x,y)*M+2.5) for x,y in cz]
+_v=cv2.cvtColor((land>0).astype(np.uint8)*150,cv2.COLOR_GRAY2BGR);cv2.polylines(_v,[np.round(cz).astype(np.int32)],True,(0,255,255),3);cv2.polylines(_v,[np.round(nyt(PER_)).astype(np.int32)],True,(0,0,255),1);_x,_y=cz.min(0).astype(int)-60;_X,_Y=cz.max(0).astype(int)+60;cv2.imwrite('zp.png',_v[max(0,_y):_Y,max(0,_x):_X])
 eti={n:E_(*nyt([(a,b)])[0],8) for n,a,b in(('cantiere',640,322),('installazione',452,418),('darsena1',569,450),('darsena2',661,450))}
 AR_={str(R_):archi(R_) for R_ in(250,500,1000)};print('archi',{k_:[len(a) for a in v] for k_,v in AR_.items()})
 b64=lambda a_:base64.b64encode(np.asarray(a_).tobytes()).decode()
