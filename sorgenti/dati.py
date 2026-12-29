@@ -142,10 +142,17 @@ def archi(R_):   # solo i tratti sull'acqua, compresi tra terra e terra
 cap=[]
 for q in CAPP:
     k_=cv2.transform(q[None],AF)[0];z_=max(hz(x,y) for x,y in k_)*M;cap.append([E_(x,y,z_) for x,y in k_])
-eti={n:E_(*cv2.transform(np.float32([[[a,b]]]),AF)[0,0],8) for n,a,b in(('officine',562,192),('darsena1',470,303),('darsena2',561,303))}
+eti={n:E_(*nyt([(a,b)])[0],8) for n,a,b in(('cantiere',610,322),('installazione',452,398),('darsena1',569,450),('darsena2',661,450))} if False else {}
+# --- infografica Withub su dati del New York Times: simboli e perimetro
+MI=np.load('a_inf.npy');nyt=lambda q:cv2.transform(cv2.transform(np.float32([q]),MI),AF)[0]
+colp=[E_(x,y,hz(x,y)*M+9) for x,y in nyt([(483,228),(394,254),(386,279),(402,341),(425.5,336),(443.5,336),(334,405),(352,402)])]
+armi=[E_(x,y,hz(x,y)*M+9) for x,y in nyt([(410,254),(429.5,318),(434,350)])]
+PER_=[(38,517),(48,626),(53,625),(54,620),(62,618),(59,549),(163,526),(172,597),(180,596),(174,523),(210,515),(218,510),(224,523),(240,520),(247,590),(253,588),(253,581),(260,581),(251,515),(257,506),(290,502),(320,489),(349,479),(352,466),(358,462),(384,462),(386,511),(395,515),(376,574),(383,576),(401,514),(412,515),(425,523),(427,534),(414,578),(421,580),(438,534),(450,532),(464,536),(467,544),(481,545),(484,587),(492,587),(490,543),(500,542),(508,524),(516,518),(524,520),(530,525),(533,536),(531,562),(527,564),(527,585),(544,584),(544,377),(593,377),(594,537),(602,537),(603,504),(619,505),(620,515),(626,536),(631,536),(628,379),(693,380),(697,532),(786,534),(770,267),(516,262),(516,182),(495,171),(470,171),(440,175),(415,184),(395,197),(378,217),(362,245),(350,285),(342,325),(326,360),(306,395),(285,420),(250,445),(180,467)]
+peri=[E_(x,y,hz(x,y)*M+2.5) for x,y in nyt(PER_)]
+eti={n:E_(*nyt([(a,b)])[0],8) for n,a,b in(('cantiere',640,322),('installazione',452,418),('darsena1',569,450),('darsena2',661,450))}
 AR_={str(R_):archi(R_) for R_ in(250,500,1000)};print('archi',{k_:[len(a) for a in v] for k_,v in AR_.items()})
 b64=lambda a_:base64.b64encode(np.asarray(a_).tobytes()).decode()
 def ll(px,py):
     N_=256*2**17;X_=px+OFF[0];Y_=py+OFF[1];return X_/N_*360-180,math.degrees(math.atan(math.sinh(math.pi*(1-2*Y_/N_))))
-json.dump(dict(O=O,ll=ll(*O),M=M,W=W,H=H,est=[-9168767.44,2647433.56,-9162338.37,2651618.49],gw=gw,gh=gh,G=b64((G*10).round().astype(np.int16)),rec=b64(np.array(rec,np.int16)),pts=b64(np.array(pts,np.int16)),alb=b64(ta),coste=co,per=per,archi=AR_,cap=cap,eti=eti,cen=E_(*CEN_,hz(*CEN_)*M+2)),open('a/baia.json','w'),separators=(',',':'))
+json.dump(dict(O=O,ll=ll(*O),M=M,W=W,H=H,est=[-9168767.44,2647433.56,-9162338.37,2651618.49],gw=gw,gh=gh,G=b64((G*10).round().astype(np.int16)),rec=b64(np.array(rec,np.int16)),pts=b64(np.array(pts,np.int16)),alb=b64(ta),coste=co,per=per,archi=AR_,cap=cap,eti=eti,colp=colp,armi=armi,peri=peri,cen=E_(*CEN_,hz(*CEN_)*M+2)),open('a/baia.json','w'),separators=(',',':'))
 print('origine',ll(*O),os.path.getsize('a/baia.json')//1024,'KB','alberi',len(tr))

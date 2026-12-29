@@ -21,6 +21,7 @@ Le fonti con i link sono sotto la mappa. Dati aggiornati al 28 dicembre 2026
 - Immagini satellitari: Nasa, Blue Marble; Sentinel-2 cloudless di Eox (dati Copernicus Sentinel 2016 modificati, CC BY 4.0)
 - Mappa: OpenStreetMap contributors (ODbL)
 - Foto: Donald Trump via Truth Social
+- Edifici danneggiati e perimetro: infografica Withub su dati The New York Times (29 dicembre 2026)
 
 - Linea del tempo, mappamondo e cultura: fonti indicate nelle singole schede
 - `cultura/`: foto e copertine fornite dalla redazione, crediti da completare. Gli autori sono stati scontornati dalle foto originali
