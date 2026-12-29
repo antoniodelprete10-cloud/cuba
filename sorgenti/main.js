@@ -2,7 +2,7 @@ import * as T from 'three';
 import {Line2} from 'three/examples/jsm/lines/Line2.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
-const A=n=>(window.__A&&window.__A[n])||('assets/'+n), json=n=>{const u=A(n);if(u.startsWith('data:'))return Promise.resolve(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)))));return fetch(u).then(r=>r.json())};
+const A=n=>(window.__A&&window.__A[n])||('assets/'+n+'?v=291226'), json=n=>{const u=A(n);if(u.startsWith('data:'))return Promise.resolve(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)))));return fetch(u).then(r=>r.json())};
 const $=q=>document.querySelector(q), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t, sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}, rad=Math.PI/180;
 const RID=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RT=6371;                                   // km
